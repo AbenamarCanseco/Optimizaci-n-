@@ -1,0 +1,28 @@
+name: Compilar Windows Optimizer
+on:
+  push:
+    branches: [python-exe]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Instalar PyInstaller
+        run: python -m pip install pyinstaller==6.11.1
+      - name: Verificar sintaxis
+        run: python -m py_compile WindowsOptimizer.py
+      - name: Compilar ejecutable
+        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --uac-admin --name WindowsOptimizer WindowsOptimizer.py
+      - name: Subir ejecutable
+        uses: actions/upload-artifact@v4
+        with:
+          name: WindowsOptimizer-x64
+          path: dist/WindowsOptimizer.exe
+          if-no-files-found: error
